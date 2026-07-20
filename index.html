@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Break Prompt Generator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
+<style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-color: #1a1e24;
+      color: #e6edf3;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    
+    .grid-container {
+      display: flex;
+      flex-direction: row;
+      gap: 24px;
+      max-width: 1100px;
+      width: 100%;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    /* Stacks vertically on smaller screens or phones */
+    @media (max-width: 768px) {
+      .grid-container {
+        flex-direction: column;
+      }
+    }
+
+    .card {
+      background-color: #262c36;
+      border: 1px solid #3b4454;
+      border-radius: 12px;
+      padding: 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #3b4454;
+      padding-bottom: 8px;
+      width: 100%;
+    }
+
+    .category {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #00b4d8;
+      font-weight: 700;
+      margin-top: 12px;
+      margin-bottom: 8px;
+      min-height: 18px;
+    }
+
+    .prompt {
+      font-size: 1.35rem;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      min-height: 90px;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .prompt a {
+      color: #00b4d8;
+      text-decoration: underline;
+      font-weight: 600;
+      display: inline;
+    }
+
+    .prompt a:hover {
+      color: #00a8a8;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background-color: #008080;
+      color: #ffffff;
+      transition: background-color 0.2s, transform 0.1s;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #00a8a8;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid-container">
+    
+    <!-- Movement Card -->
+    <div class="card">
+      <div class="card-title">🏃 Movement Break</div>
+      <div>
+        <div class="category" id="move-category">Ready?</div>
+        <div class="prompt" id="move-prompt">Click below to get moving!</div>
+      </div>
+      <button onclick="getMoveTask()">Get Movement Prompt</button>
+    </div>
+
+    <!-- Art Card -->
+    <div class="card">
+      <div class="card-title">🎨 Art Break</div>
+      <div>
+        <div class="category" id="art-category">Ready?</div>
+        <div class="prompt" id="art-prompt">Click below to generate an art task!</div>
+      </div>
+      <button onclick="getArtTask()">Get Art Prompt</button>
+    </div>
+
+  </div>
+
+  <script>
+
+    // MOVEMENT TASKS
+    const moveTasks = [
+      { cat: "Stretching", text: "Do 2 minutes of gentle wrist, forearm, and shoulder rolls." },
+      { cat: "Stretching", text: "Stand up and do a 3-minute doorway chest stretch and hamstring stretch." },
+      { cat: "Stretching", text: "Cat-cow stretch or standing spinal twists for 2 minutes." },
+      { cat: "Quick Energy", text: "Step outside or open a window and take 10 deep, slow breaths." },
+      { cat: "Quick Energy", text: "Do 15 bodyweight squats or wall sit for 45 seconds." },
+      { cat: "Quick Energy", text: "Walk around the house or yard for 5 brisk minutes." },
+      { cat: "Reset", text: "Refill your water glass and drink a full cup standing up." },
+      { cat: "Reset", text: "Put on one high-energy song and walk or dance around the room." },
+      { cat: "Reset", text: "Do a 3-minute progressive muscle relaxation scan standing up." },
+
+      // Mobility & Desk Stretches
+      { cat: "Stretching", text: "Do 1 minute of slow neck half-circles and 5 gentle chin tucks." },
+      { cat: "Stretching", text: "Figure-4 Stretch: Hold for 45 seconds per leg to open up tight hips." },
+      { cat: "Stretching", text: "Grasp your hands behind your lower back, roll shoulders down, and open your chest for 1 minute." },
+      { cat: "Stretching", text: "Interlace your fingers, reach your arms straight overhead, and gently lean side to side." },
+      { cat: "Stretching", text: "Stand up and do a 45-second quad stretch on each side using your desk for balance." },
+      { cat: "Stretching", text: "Doorway Latch Stretch: Hold onto a door frame and lean back gently to stretch your lats." },
+
+      // Circulation & Quick Energy
+      { cat: "Quick Energy", text: "Do 20 controlled calf raises while standing at your workspace." },
+      { cat: "Quick Energy", text: "March in place with high knees for 90 seconds." },
+      { cat: "Quick Energy", text: "Do 10 slow, full-range arm circles forward and 10 backward." },
+      { cat: "Quick Energy", text: "Do a 45-second wall sit, focusing on steady, deep breathing." },
+      { cat: "Quick Energy", text: "Stand up and do 10 loose torso twists, letting your arms swing freely." },
+      { cat: "Quick Energy", text: "Shadowbox lightly in place for 1 minute with rhythmic jabs." },
+
+      // Postural Resets
+      { cat: "Postural Reset", text: "Wall Slides: Stand flat against a wall and slide your arms up and down 10 times." },
+      { cat: "Postural Reset", text: "Full Body Shakeout: Shake out your hands, arms, legs, and shoulders vigorously for 60 seconds." },
+      { cat: "Postural Reset", text: "Single-Leg Balance: Stand on one foot for 45 seconds per side to engage core and ankles." },
+      { cat: "Postural Reset", text: "Scapular Squeezes: Pinch your shoulder blades together like holding a pencil; hold 5 seconds, repeat 10 times." },
+
+      // Low-Friction Resets
+      { cat: "Reset", text: "Walk to the farthest window in your space, gaze at a distant point, and take 5 deep breaths." },
+      { cat: "Reset", text: "Step near an open window or door and do 10 slow, exaggerated shoulder shrugs." },
+      { cat: "Reset", text: "Pacing Break: Walk around your room or hallway continuously while drinking a full glass of water." },
+      
+      // Yoga & Gentle Mobility
+      { cat: "Yoga", text: "Downward Dog: Hold for 1 minute against a sturdy desk or on the floor to lengthen calves and spine." },
+      { cat: "Yoga", text: "Warrior II: Hold Warrior II pose for 45 seconds per side to open hips and fire up your legs." },
+      { cat: "Yoga", text: "Standing Tree Pose: Balance for 45 seconds per leg, focusing your gaze on a single unmoving spot." },
+      { cat: "Yoga", text: "Standing Forward Fold: Bend forward from the hips with soft knees, letting your head and arms hang heavy for 1 minute." },
+      { cat: "Yoga", text: "Cobra / Upward Dog: Do 45 seconds of gentle back extension on the floor to reverse desk hunching." },
+      { cat: "Yoga", text: "Chair Pose Hold: Lower into a deep standing squat with arms extended overhead; hold for 45 seconds." },
+
+      // Static Strength & Isometrics
+      { cat: "Static Strength", text: "Forearm Plank: Hold a solid forearm plank for 45 to 60 seconds." },
+      { cat: "Static Strength", text: "Side Plank: Hold a side plank for 30 seconds per side to engage your obliques and shoulders." },
+      { cat: "Static Strength", text: "Desk Push-Up Iso Hold: Lower halfway down into a desk push-up and hold that mid-point position for 30 seconds." },
+      { cat: "Static Strength", text: "Glute Bridge Hold: Lie on your back, lift your hips high, and squeeze your glutes at the top for 60 seconds." },
+      { cat: "Static Strength", text: "Wall Sit with Calf Raise: Hold a 40-second wall sit while lifting your heels off the ground." },
+      { cat: "Static Strength", text: "Superman Hold: Lie face down and lift your chest and thighs off the floor, holding for 30–45 seconds." },
+
+      // Artist Hand & Wrist Care
+      { cat: "Hand & Wrist", text: "Praying & Reversed Wrist Stretch: Hold palms together in front of chest for 30s, then flip hands downward for 30s." },
+      { cat: "Hand & Wrist", text: "Forearm Flexor/Extensor Stretch: Extend one arm straight out and gently pull fingers back for 30s, then down for 30s per arm." },
+      { cat: "Hand & Wrist", text: "Finger Spreads & Clutches: Spread fingers wide for 5 seconds, make a gentle fist, then roll thumbs in smooth circles." },
+      { cat: "Hand & Wrist", text: "Wrist Waves: Interlace your fingers and move your wrists in a slow, continuous figure-8 pattern for 1 minute." },
+
+      // Upper Body & Neck Stretches
+      { cat: "Stretching", text: "Ear-to-Shoulder Release: Gently drop your right ear toward your right shoulder; hold for 45s, then switch sides." },
+      { cat: "Stretching", text: "Upper Trap Stretch: Place one hand behind your lower back and gently tilt your head diagonally forward toward your opposite knee." },
+      { cat: "Stretching", text: "Thread the Needle: On hands and knees (or leaning over your desk), slide one arm under your body to open up your mid-back." },
+      { cat: "Stretching", text: "Overhead Triceps & Lat Stretch: Reach one elbow behind your head, gently pull with the opposite hand, and lean slightly." },
+
+      // Lower Body & Hips
+      { cat: "Stretching", text: "Standing Hamstring Stretch: Place one heel on a low stool or chair rung, flex your toes upward, and hinge forward from your hips." },
+      { cat: "Stretching", text: "Kneeling or Standing Hip Flexor Lunge: Step one foot forward into a gentle lunge and tuck your pelvis to stretch the front of your hip." },
+      { cat: "Stretching", text: "Seated Spinal Twist: Sit tall in your chair, cross one leg over, and twist gently toward the top knee, holding for 45s per side." },
+
+      // Mindfulness & Mental Resets
+      { cat: "Mindfulness", text: "5-4-3-2-1 Sensory Reset: Acknowledge 5 things you see, 4 you can touch, 3 you hear, 2 you smell, and 1 you taste." },
+      { cat: "Mindfulness", text: "Box Breathing: Inhale for 4 seconds, hold for 4, exhale for 4, hold for 4. Repeat for 2 minutes." },
+      { cat: "Mindfulness", text: "Single-Object Focus: Pick up one item on your desk (a pen, stone, or cup) and observe its texture, temperature, and weight for 90 seconds." },
+      { cat: "Mindfulness", text: "Unplug & Soft Gaze: Turn away from all screens, rest your hands in your lap, and let your eyes blur softly out a window for 2 minutes." },
+      { cat: "Mindfulness", text: "Body Scan Reset: Close your eyes and slowly bring attention to your jaw, shoulders, hands, and feet, consciously releasing tension in each." },
+      { cat: "Mindfulness", text: "Sound Anchor: Close your eyes and listen purely to ambient noise, identifying the quietest sound in your room for 1 minute." },
+
+      // Yoga Nidra & NSDR
+      { cat: "Yoga Nidra", text: "10-Minute NSDR: Lie down or recline comfortably and follow a 10-minute Non-Sleep Deep Rest scan to restore focus." },
+      { cat: "Yoga Nidra", text: "Rapid Body Scan: Close your eyes and move your awareness rapidly through 15 points of the body without moving a muscle." },
+      { cat: "Yoga Nidra", text: "Breath & Weight Awareness: Spend 3 minutes feeling the heavy weight of your body settling into your chair while counting breaths backward from 20." },
+      { cat: "Yoga Nidra", text: "Opposite Sensations Exercise: Spend 2 minutes alternating your focus between feeling warmth in your hands and cool air on your face." },
+      { cat: "Yoga Nidra", text: "Sinking Lightness Reset: Lie flat, close your eyes, and visualize each part of your body sinking into the floor with every exhale." }
+    ];
+
+    
+    // ART TASKS (Your master list)
+    const artTasks = [
+      // Technique & Media Exercises
+      { cat: "Acrylic Markers", text: "Shape-First Doodles: Block out 3 overlapping abstract marker blobs, let dry, then draw details over them with a fine pen." },
+      { cat: "Acrylic Markers", text: "Two-Color High-Contrast: Pick 2 contrasting marker colors and draw a desk object: one color for shadow shapes, one for highlights." },
+      { cat: "Acrylic Markers", text: "Pattern Tile: Fill a small square with a simple repeating marker pattern (terrazzo, checkerboard, or botanical motifs)." },
+      { cat: "Acrylic Markers", text: "Do a short value study with one hue." },
+      { cat: "Fountain Pen", text: "Blind Contour: Draw a small object nearby without looking down at your paper even once." },
+      { cat: "Fountain Pen", text: "Texture Swatches: Draw four 1-inch squares and fill each with a different line texture or hatch pattern." },
+      { cat: "Fountain Pen", text: "Continuous Line: Draw an object on your desk without lifting your pen nib off the page." },
+      { cat: "Gel Pen & Pencils", text: "Micro Color Palette Test: Draw 3 small swatches in pen, then layer 2-3 colored pencils inside for a smooth gradient." },
+      { cat: "Gel Pen & Pencils", text: "10-Stroke Challenge: Capture an object's form in exactly 10 pen strokes, then add quick colored pencil shading." },
+      { cat: "Gel Pen & Pencils", text: "Negative Space Fill: Draw a clear outline of a shape, then shade the entire background behind it instead of the inside." },
+      { cat: "Any Media", text: "Use only 3 colors." },
+      { cat: "Any Media", text: "Left-handed only." },
+      { cat: "Any Media", text: "Paint a subject from memory." },
+      { cat: "Any Media", text: "Create a scene using only shapes." },
+      { cat: "Any Media", text: "Pick a color you normally avoid and use it." },
+      { cat: "Any Media", text: "Create something in 1 minute." },
+      { cat: "Any Media", text: "Create something in 2 minutes." },
+      { cat: "Any Media", text: "Create something in 3 minutes." },
+      { cat: "Any Media", text: "Create something in 4 minutes." },
+      { cat: "Any Media", text: "Create something in 5 minutes." },
+      { cat: "Any Media", text: "Create something in 6 minutes." },
+      { cat: "Any Media", text: "Create something in 7 minutes." },
+      { cat: "Any Media", text: "Create something in 8 minutes." },
+      { cat: "Any Media", text: "Create something in 9 minutes." },
+      { cat: "Any Media", text: "Create something in 10 minutes." },
+      { cat: "Any Media", text: "Take a reference and challenge yourself to pair it down to only 10 -12 shapes." },
+
+      // 642 Things to Draw Style (Specific Objects & Fun Prompts)
+      { cat: "Art Prompt", text: "Exaggerated cat shapes." },
+      { cat: "Art Prompt", text: "Find a good reference photo featuring a glass with a background behind it. Do a painted study from it, focusing on how the glass distorts (refracts) the background." },
+      { cat: "Art Prompt", text: "Clouds." },
+      { cat: "Art Prompt", text: "Clothing folds." },
+      { cat: "Art Prompt", text: "Fog." },
+      { cat: "Art Prompt", text: "Pick your favorite character and draw them in your own style. Focus on capturing their likeness while also adding your own style to the drawing." },
+      { cat: "Art Prompt", text: "A winter forest at sunrise." },
+      { cat: "Art Prompt", text: "First spring blooms." },
+      { cat: "Art Prompt", text: "Summer meadow with wildflowers." },
+      { cat: "Art Prompt", text: "Autumn leaves in warm colors." },
+      { cat: "Art Prompt", text: "A rainy day scene." },
+      { cat: "Art Prompt", text: "Waves crashing on rocks." },
+      { cat: "Art Prompt", text: "A night sky full of stars." },
+      { cat: "Art Prompt", text: "A mountain silhouette at sunset." },
+      { cat: "Art Prompt", text: "Your favorite cup." },
+      { cat: "Art Prompt", text: "Vintage keys." },
+      { cat: "Art Prompt", text: "Seashells collected from the beach." },
+      { cat: "Art Prompt", text: "Glass jar with flowers." },
+      { cat: "Art Prompt", text: "Fruit." },
+      { cat: "Art Prompt", text: "City skyline at dusk." },
+      { cat: "Art Prompt", text: "A desert cactus scene." },
+      { cat: "Art Prompt", text: "Seaside village." },
+      { cat: "Art Prompt", text: "Foggy forest." },
+      { cat: "Art Prompt", text: "Favorite flower close-up." },
+      { cat: "Art Prompt", text: "Colorful bird on a branch." },
+      { cat: "Art Prompt", text: "Koi fish in a pond." },
+      { cat: "Art Prompt", text: "Fox in a snowy field." },
+      { cat: "Art Prompt", text: "Galaxy." },
+      { cat: "Art Prompt", text: "Pattern inspired by nature." },
+      { cat: "Art Prompt", text: "Reinterpret a famous painting in your style." },
+      { cat: "Art Prompt", text: "A childhood memory." },
+      { cat: "Art Prompt", text: "An insect." },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://artprompts.org/" target="_blank">artprompts.org</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://film-grab.com/" target="_blank">Filmgrab</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://dogtwig2000.github.io/101prompts/" target="_blank">101 Prompts</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.adorkastock.com/sketch/" target="_blank">Adorkastock</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.pinterest.com/aaldoori/_saved/" target="_blank">Ahmed\'s Pinterest</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://artvee.com/" target="_blank">Artvee</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.characterdesigns.com/" target="_blank">Character Designs</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.flickr.com/commons" target="_blank">Flickr</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://justsketch.me/" target="_blank">JustSketchMe</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://line-of-action.com/" target="_blank">Line of Action</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.mapcrunch.com/" target="_blank">MapCrunch</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.everysingleframe.com/" target="_blank">Every Single Frame</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://movie-screencaps.com/" target="_blank">Movie Screencaps</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://quickposes.com/en" target="_blank">Quick Poses</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://thepigeonletters.com/pages/random-generator-drawing-prompts" target="_blank">Random Generator</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.rawpixel.com/category/53/public-domain?filter=all&sort=trending" target="_blank">RawPixel</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://www.sketchdaily.net/" target="_blank">Sketch Daily</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://yourartpath.com/creature-art-prompt-generator" target="_blank">Art Prompt Generator</a> and sketch it.' },
+      { cat: "Art Prompt", text: 'Get an art prompt from <a href="https://same.energy/" target="_blank">Same Energy</a> and sketch it.' },
+      { cat: "Art Prompt", text: "Draw a small object from your desk at twice its actual size." },
+      { cat: "Art Prompt", text: "Sketch a single piece of fruit, focusing only on its shadow shapes." },
+      { cat: "Art Prompt", text: "Draw a close-up of a houseplant leaf showing its main vein structure." },
+      { cat: "Art Prompt", text: "Pick an everyday object nearby and draw." },
+      { cat: "Art Prompt", text: "Draw a glass bottle or mug, capturing where light hits the edges." },
+      { cat: "Art Prompt", text: "Sketch a pair of shoes or boots from a bird's-eye view looking down." },
+      { cat: "Art Prompt", text: "Draw a cluster of three small items from around your workspace grouped together." },
+      { cat: "Art Prompt", text: "Pick a simple botanical element and draw it using only parallel hatching for shadows." },
+      { cat: "Art Prompt", text: "Draw a folded piece of cloth or ribbon, focusing on where the folds overlap." },
+      { cat: "Art Prompt", text: "Sketch a single tool from your desk using thick outer outlines and fine inner detail lines." },
+    
+      // Inspo Cards
+      { cat: "Inspo Cards", text: "Write on 3 cards why they tickle your brain." },
+      { cat: "Inspo Cards", text: "Take 2 or 3 cards and mash them up." },
+      { cat: "Inspo Cards", text: "Do a quick master study." },
+      { cat: "Inspo Cards", text: "Do a quick value study." },
+      { cat: "Inspo Cards", text: "Pull colors and vibe from a couple cards and try to do my own version." },
+    
+      // Digital Art
+      { cat: "Digital Art", text: "Silhouette Warm-Up: Block out 3 quick animal or creature silhouettes using a large flat brush, then carve out detail with an eraser." },
+      { cat: "Digital Art", text: "Symmetry Play: Turn on symmetry mode and design an intricate ceramic tile or insect wing." },
+      { cat: "Digital Art", text: "10-Stroke Challenge: Capture an object's form in exactly 10 brush strokes." },
+      { cat: "Digital Art", text: "Choose a painting and add a small object, or several objects, to the scene. Try to make it as seamless as possible, taking cues from the original art style." },
+      { cat: "Digital Art", text: "Pick a landscape and paint it using only broad, expressive brushstrokes. Focus on conveying the mood of the scene rather than any kind of finer drawing or detail. (It is totally OK if your painting looks like abstract art!)." },
+      { cat: "Digital Art", text: "Choose a portrait photo or painting. Now choose an overall emotion (e.g., joy, sadness, anger). Repaint the reference, copying its lighting but changing the color palette, to see if you can evoke the chosen emotion." },
+
+      // Art Class & Educational Prompts
+      { cat: "Art Class", text: "Watch and follow one Youtube tutorial." },
+      { cat: "Art Class", text: "Watch exactly 10 minutes of Loish." },
+      { cat: "Art Class", text: "Watch exactly 10 minutes of a purchased art class video." },
+      { cat: "Art Class", text: "Open a class lesson and do just the 5-minute warm-up exercise shown." },
+      { cat: "Art Class", text: "Rewatch a 5-minute segment of a favorite tutorial and take 3 quick structural notes." },
+      { cat: "Art Class", text: "Pick one technique from a class you completed and test it out on a small 3x3 inch paper tile." },
+      { cat: "Art Class", text: 'Open your course library or saved playlist and watch one quick technique demonstration.' }
+    ];
+
+    function getMoveTask() {
+      const valid = moveTasks.filter(t => t.text && t.text.trim() !== "" && t.text.trim() !== ".");
+      if (valid.length === 0) return;
+      const random = valid[Math.floor(Math.random() * valid.length)];
+      document.getElementById('move-category').innerText = random.cat;
+      document.getElementById('move-prompt').innerHTML = random.text;
+    }
+
+    function getArtTask() {
+      const valid = artTasks.filter(t => t.text && t.text.trim() !== "" && t.text.trim() !== ".");
+      if (valid.length === 0) return;
+      const random = valid[Math.floor(Math.random() * valid.length)];
+      document.getElementById('art-category').innerText = random.cat;
+      document.getElementById('art-prompt').innerHTML = random.text;
+    }
+  </script>
+
+</body>
+</html>
